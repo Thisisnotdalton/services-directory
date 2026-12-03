@@ -11,9 +11,12 @@ if settings.absolute_static_path and Path(settings.absolute_static_path).is_dir(
     app.mount("/static", StaticFiles(directory=settings.absolute_static_path), name="static")
 templates = Jinja2Templates(directory=settings.absolute_templates_path)
 
+def user_groups(request: Request) -> set[str]:
+    return settings.parse_groups(request.headers.get(settings.groups_header))
+
+
 def user_services(request: Request) -> dict:
-    groups = settings.parse_groups(request.headers.get(settings.groups_header))
-    return settings.visible_services(groups)
+    return settings.visible_services(user_groups(request))
 
 
 @app.head("/")
@@ -21,7 +24,8 @@ def user_services(request: Request) -> dict:
 async def root(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
         request=request, name="index.html",
-        context={"settings": settings, "services": user_services(request)}
+        context={"settings": settings, "services": user_services(request),
+                 "groups": sorted(user_groups(request))}
     )
 
 

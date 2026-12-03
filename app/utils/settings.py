@@ -12,6 +12,11 @@ class Service(BaseModel):
     groups: list[str]
 
 
+def normalize_group(group: str) -> str:
+    # Keycloak group paths look like "/parent/child"; compare without the leading slash.
+    return group.strip().lstrip('/').lower()
+
+
 class ServiceOptions(BaseModel):
     services: dict[str, Service]
 
@@ -24,6 +29,8 @@ class Settings(BaseSettings):
                                    description='Whether the application should redirect requests with trailing slashes to the same URL without the trailing slash.')
     case_insensitive: bool = Field(True,
                                    description='Whether the application should be case-insensitive with service ids.')
+    groups_header: str = Field('X-Forwarded-Groups',
+                               description='Request header set by OAuth2 Proxy containing the comma-separated user groups.')
     static_path: str = Field('static', description='Path for static files.')
     templates_path: str = Field('templates', description='Path for templates files.')
     model_config = SettingsConfigDict(env_prefix='SERVICES_')
@@ -42,6 +49,17 @@ class Settings(BaseSettings):
         if self.case_insensitive:
             services = {k.lower(): v for k, v in services.items()}
         return services
+
+    def parse_groups(self, header_value: str | None) -> set[str]:
+        if not header_value:
+            return set()
+        return {g for g in (normalize_group(x) for x in header_value.split(',')) if g}
+
+    def visible_services(self, user_groups: set[str]) -> dict[str, Service]:
+        return {
+            k: v for k, v in self.services.items()
+            if not v.groups or user_groups & {normalize_group(g) for g in v.groups}
+        }
 
     @cached_property
     def absolute_static_path(self) -> Path:

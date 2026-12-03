@@ -1,6 +1,6 @@
 name: Build and publish Docker image
 
-# Works on GitHub Actions and Forgejo Actions (Forgejo also reads .github/workflows).
+# Works on GitHub Actions and Forgejo Actions (Forgejo also reads .forgejo/workflows).
 # Uses only the docker CLI so no GitHub-hosted actions are needed.
 # On Forgejo, optionally set a REGISTRY_TOKEN secret (PAT with package write) if the
 # default token cannot push packages.
@@ -17,9 +17,6 @@ jobs:
     runs-on: docker
     container:
       image: git.homelab.pukiru.net/homelab-pukiru-net-admin/proxmox-iac-runner:latest
-    permissions:
-      contents: read
-      packages: write
     steps:
 
       - uses: actions/checkout@v7

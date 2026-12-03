@@ -8,7 +8,7 @@
 <body>
 <h3>{{ app_name }}</h3>
 <ul>
-    {%- for service_id, service in settings.services.items() %}
+    {%- for service_id, service in services.items() %}
     <li><a href="{{ service.url }}">{{ service.name }}</a> - {{ service.description }}</li>
     {%- endfor %}
 </ul>

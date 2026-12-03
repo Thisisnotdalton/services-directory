@@ -1,5 +1,5 @@
 ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.12-python3.13-trixie-slim
-ARG PYTHON_IMAGE=python:3.13-slim-trixie
+ARG PYTHON_IMAGE=python:3.15-slim-trixie
 
 # Builder: uv image resolves and installs dependencies into a virtualenv.
 FROM ${UV_IMAGE} AS builder

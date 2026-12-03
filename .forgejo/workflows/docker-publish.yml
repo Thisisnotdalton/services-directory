@@ -18,8 +18,8 @@ jobs:
     container:
       image: git.homelab.pukiru.net/homelab-pukiru-net-admin/proxmox-iac-runner:latest
     steps:
-      - run: ./scripts/checkout_repository.sh
-      - run: ./scripts/build.sh
+      - run: /scripts/checkout_repository.sh
+      - run: /scripts/build.sh
         env:
           REGISTRY: ${{ forgejo.server_url }}/${{ forgejo.repository }}
           REGISTRY_USERNAME: ${{ forgejo.repository_owner }}

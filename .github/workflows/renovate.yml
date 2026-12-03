@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   renovate:
-    runs-on: ubuntu-latest
+    runs-on: docker
     container:
       image: ghcr.io/renovatebot/renovate:latest
     steps:

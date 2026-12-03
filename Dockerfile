@@ -1,8 +1,11 @@
 ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.12-python3.13-trixie-slim
-ARG PYTHON_IMAGE=python:3.15-slim-trixie
+# Keep the Python minor version and Debian release identical in both images:
+# the venv built in the builder is copied into the runtime image and its
+# python symlinks must resolve to the same interpreter on every platform.
+ARG PYTHON_IMAGE=python:3.13-slim-trixie
 
 # Builder: uv image resolves and installs dependencies into a virtualenv.
-FROM ${UV_IMAGE} AS builder
+FROM --platform=$TARGETPLATFORM ${UV_IMAGE} AS builder
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never
@@ -20,7 +23,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev
 
 # Runtime: plain Python image without uv.
-FROM ${PYTHON_IMAGE}
+FROM --platform=$TARGETPLATFORM ${PYTHON_IMAGE}
 ENV PORT=8000 \
     PATH="/app/.venv/bin:$PATH"
 RUN apt-get update \

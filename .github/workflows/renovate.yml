@@ -1,0 +1,32 @@
+name: Renovate
+
+# Works on GitHub Actions and Forgejo Actions.
+# Requires a RENOVATE_TOKEN secret (PAT / App token with repo, PR, issue write access).
+# On Forgejo, optionally set a GITHUB_COM_TOKEN secret to avoid github.com rate limits
+# when Renovate looks up release notes and dependencies.
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/renovatebot/renovate:latest
+    steps:
+      - name: Run Renovate
+        env:
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          RENOVATE_GITHUB_COM_TOKEN: ${{ secrets.GITHUB_COM_TOKEN }}
+          RENOVATE_PLATFORM: ${{ github.server_url == 'https://github.com' && 'github' || 'gitea' }}
+          RENOVATE_ENDPOINT: ${{ github.server_url == 'https://github.com' && 'https://api.github.com/' || format('{0}/api/v1/', github.server_url) }}
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: optional
+        run: renovate

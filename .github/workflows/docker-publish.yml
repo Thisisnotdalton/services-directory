@@ -1,0 +1,63 @@
+name: Build and publish Docker image
+
+# Works on GitHub Actions and Forgejo Actions (Forgejo also reads .github/workflows).
+# Uses only the docker CLI so no GitHub-hosted actions are needed.
+# On Forgejo, optionally set a REGISTRY_TOKEN secret (PAT with package write) if the
+# default token cannot push packages.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+
+      - uses: actions/checkout@v7
+
+      - name: Compute image name and tags
+        id: meta
+        env:
+          SERVER_URL: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          host="${SERVER_URL#*://}"
+          if [ "$host" = "github.com" ]; then host="ghcr.io"; fi
+          image="$host/$(echo "$REPO" | tr '[:upper:]' '[:lower:]')"
+          tags=""
+          if [ "$REF_TYPE" = "tag" ]; then
+            v="${REF_NAME#v}"
+            tags="$image:$v $image:latest"
+          else
+            safe="$(echo "$REF_NAME" | tr '/' '-' | tr '[:upper:]' '[:lower:]')"
+            tags="$image:$safe"
+            if [ "$REF_NAME" = "main" ]; then tags="$tags $image:latest"; fi
+          fi
+          echo "host=$host" >> "$GITHUB_OUTPUT"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to registry
+        if: github.event_name != 'pull_request'
+        env:
+          TOKEN: ${{ secrets.REGISTRY_TOKEN || secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login "${{ steps.meta.outputs.host }}" -u "${{ github.actor }}" --password-stdin
+
+      - name: Build
+        run: |
+          args=""
+          for t in ${{ steps.meta.outputs.tags }}; do args="$args -t $t"; done
+          docker build $args .
+
+      - name: Push
+        if: github.event_name != 'pull_request'
+        run: |
+          for t in ${{ steps.meta.outputs.tags }}; do docker push "$t"; done

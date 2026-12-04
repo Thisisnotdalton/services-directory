@@ -1,0 +1,15 @@
+# Builds the Docker image and runs it with a sample services.json.
+#   docker compose -f test/docker-compose.yml up --build
+# Then open http://localhost:8000 (send "X-Forwarded-Groups: admin" to see group-restricted services):
+#   curl -H 'X-Forwarded-Groups: admin' http://localhost:8000
+services:
+  services-directory:
+    build:
+      context: ..
+    ports:
+      - "8000:8000"
+    environment:
+      SERVICES_APP_NAME: Test Services
+      SERVICES_CONFIG_PATH: /config/services.json
+    volumes:
+      - ./services.json:/config/services.json:ro

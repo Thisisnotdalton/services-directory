@@ -1,0 +1,22 @@
+{
+  "services": {
+    "public": {
+      "name": "Public",
+      "url": "https://example.com",
+      "description": "Visible to everyone (no groups required)",
+      "groups": []
+    },
+    "grafana": {
+      "name": "Grafana",
+      "url": "https://grafana.example.com",
+      "description": "Visible to the monitoring group",
+      "groups": ["monitoring"]
+    },
+    "admin": {
+      "name": "Admin",
+      "url": "https://admin.example.com",
+      "description": "Visible to the admin group",
+      "groups": ["/admin"]
+    }
+  }
+}

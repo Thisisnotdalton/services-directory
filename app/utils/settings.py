@@ -1,7 +1,7 @@
 from importlib.resources import files
 from pathlib import Path
 from functools import cached_property, lru_cache
-from pydantic import Field, BaseModel
+from pydantic import Field, BaseModel, PrivateAttr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,8 +35,19 @@ class Settings(BaseSettings):
     templates_path: str = Field('templates', description='Path for templates files.')
     model_config = SettingsConfigDict(env_prefix='SERVICES_')
 
-    @cached_property
+    _services_cache: dict[str, Service] | None = PrivateAttr(default=None)
+    _services_mtime: float | None = PrivateAttr(default=None)
+
+    @property
     def services(self) -> dict[str, Service]:
+        path = Path(self.config_path)
+        mtime = path.stat().st_mtime_ns if path.is_file() else None
+        if self._services_cache is None or mtime != self._services_mtime:
+            self._services_cache = self._load_services()
+            self._services_mtime = mtime
+        return self._services_cache
+
+    def _load_services(self) -> dict[str, Service]:
         if not Path(self.config_path).is_file():
             services = ServiceOptions(services={
                 'default': Service(name='Default', url='https://example.com', description='Default service',

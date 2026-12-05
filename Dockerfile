@@ -1,8 +1,8 @@
-ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.12-python3.13-trixie-slim
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.13-python3.13-trixie-slim
 # Keep the Python minor version and Debian release identical in both images:
 # the venv built in the builder is copied into the runtime image and its
 # python symlinks must resolve to the same interpreter on every platform.
-ARG PYTHON_IMAGE=python:3.13-slim-trixie
+ARG PYTHON_IMAGE=python:3.15-slim-trixie
 
 # Builder: uv image resolves and installs dependencies into a virtualenv.
 FROM --platform=$TARGETPLATFORM ${UV_IMAGE} AS builder

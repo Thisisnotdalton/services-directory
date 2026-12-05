@@ -12,4 +12,6 @@ services:
       SERVICES_APP_NAME: Test Services
       SERVICES_CONFIG_PATH: /config/services.json
     volumes:
-      - ./services.json:/config/services.json:ro
+      # Mount the directory, not the single file: editors that save by replacing the file
+      # create a new inode, which a single-file bind mount never sees.
+      - ./:/config:ro

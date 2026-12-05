@@ -48,6 +48,7 @@ class Settings(BaseSettings):
         return self._services_cache
 
     def _load_services(self) -> dict[str, Service]:
+        print("Loading services")
         if not Path(self.config_path).is_file():
             services = ServiceOptions(services={
                 'default': Service(name='Default', url='https://example.com', description='Default service',
